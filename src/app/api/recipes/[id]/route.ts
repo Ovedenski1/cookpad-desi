@@ -34,22 +34,28 @@ async function uploadImage(supabase: any, file: File, folder: string) {
   return path;
 }
 
+function createSupabaseFromCookies(cookieStore: Awaited<ReturnType<typeof cookies>>) {
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll: () => cookieStore.getAll(),
+        setAll: (c) =>
+          c.forEach(({ name, value, options }) => cookieStore.set(name, value, options)),
+      },
+    }
+  );
+}
+
 export async function PUT(req: Request) {
   try {
     const cookieStore = await cookies();
+    const supabase = createSupabaseFromCookies(cookieStore);
 
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll: () => cookieStore.getAll(),
-          setAll: (c) => c.forEach(({ name, value, options }) => cookieStore.set(name, value, options)),
-        },
-      }
-    );
-
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
     const { data: adminRow } = await supabase
@@ -113,7 +119,7 @@ export async function PUT(req: Request) {
       name: String(formData.get("name") || "").trim(),
       time_minutes: Number(formData.get("time_minutes") || 0),
       ingredients: String(formData.get("ingredients") || "").trim(),
-      description: "", // removed fallback usage
+      description: "",
       tips: String(formData.get("tips") || "").trim() || null,
       steps: steps.length > 0 ? steps : null,
       categories: categoriesSynced,
@@ -129,6 +135,59 @@ export async function PUT(req: Request) {
     const { error } = await supabase.from("recipes").update(update).eq("id", id);
 
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true });
+  } catch (e: any) {
+    return NextResponse.json({ error: e?.message || "Unknown error" }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  req: Request,
+  ctx: { params: { id?: string } | Promise<{ id?: string }> }
+) {
+  try {
+    const cookieStore = await cookies();
+    const supabase = createSupabaseFromCookies(cookieStore);
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+
+    const { data: adminRow } = await supabase
+      .from("admins")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (!adminRow) return NextResponse.json({ error: "Not admin" }, { status: 403 });
+
+    // ✅ id from params (sync or promise), fallback to URL parsing
+    const p = await Promise.resolve(ctx.params as any);
+    let id: string | undefined = p?.id;
+
+    if (!id) {
+      const url = new URL(req.url);
+      const parts = url.pathname.split("/").filter(Boolean); // ["api","recipes","<id>"]
+      id = parts[2];
+    }
+
+    if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
+
+    // delete hero image (best effort)
+    const { data: recipe } = await supabase
+      .from("recipes")
+      .select("image_path")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (recipe?.image_path) {
+      await supabase.storage.from("recipe-images").remove([recipe.image_path]);
+    }
+
+    const { error } = await supabase.from("recipes").delete().eq("id", id);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+
     return NextResponse.json({ ok: true });
   } catch (e: any) {
     return NextResponse.json({ error: e?.message || "Unknown error" }, { status: 500 });

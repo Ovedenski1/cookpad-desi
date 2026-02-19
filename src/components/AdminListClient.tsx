@@ -27,6 +27,31 @@ export function AdminListClient({ recipes }: { recipes: R[] }) {
     return recipes.filter((r) => r.name.toLowerCase().includes(s));
   }, [q, recipes]);
 
+  async function deleteRecipe(r: R) {
+    const ok = window.confirm(
+      `Сигурни ли сте, че искате да изтриете рецептата „${r.name}“?\nТова действие е необратимо.`
+    );
+    if (!ok) return;
+
+    try {
+      const res = await fetch(`/api/recipes/${r.id}`, {
+        method: "DELETE",
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data?.error || "Грешка при изтриване");
+        return;
+      }
+
+      // reload page after delete
+      window.location.reload();
+    } catch {
+      alert("Сървърна грешка");
+    }
+  }
+
   return (
     <div>
       <div className="flex items-center gap-3">
@@ -69,13 +94,22 @@ export function AdminListClient({ recipes }: { recipes: R[] }) {
                 {formatDate(r.created_at)}
               </div>
 
-              <div className="mt-3 flex items-center justify-end">
+              {/* BUTTONS */}
+              <div className="mt-3 flex items-center justify-end gap-2">
                 <Link
                   href={`/admin/edit/${r.id}`}
                   className="rounded border bg-white px-3 py-1.5 text-sm hover:bg-gray-50"
                 >
                   Редактирай
                 </Link>
+
+                <button
+                  type="button"
+                  onClick={() => deleteRecipe(r)}
+                  className="rounded bg-red-600 px-3 py-1.5 text-sm text-white hover:bg-red-700"
+                >
+                  Изтрий
+                </button>
               </div>
             </div>
           </div>

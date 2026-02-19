@@ -56,6 +56,15 @@ function IconTip() {
   );
 }
 
+function formatMinutesBg(total: any): string {
+  const t = Math.max(0, Number(total) || 0);
+  const h = Math.floor(t / 60);
+  const m = t % 60;
+  if (h <= 0) return `${m} мин`;
+  if (m === 0) return `${h} ч`;
+  return `${h} ч ${m} мин`;
+}
+
 export function RecipeDetailsClient({
   recipe,
   heroImageUrl,
@@ -91,8 +100,7 @@ export function RecipeDetailsClient({
   // Build view model: each step => list of public URLs
   const stepView = useMemo(() => {
     return steps.map((st) => {
-      const pathsFromNew =
-        Array.isArray(st.image_paths) ? st.image_paths.filter(Boolean) : [];
+      const pathsFromNew = Array.isArray(st.image_paths) ? st.image_paths.filter(Boolean) : [];
 
       const pathsFromOld = st.image_path ? [st.image_path] : [];
 
@@ -166,7 +174,9 @@ export function RecipeDetailsClient({
             {/* ✅ time + tags + buttons (same row) */}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3">
-                <div className="text-sm text-gray-600">⏱ {recipe.time_minutes} мин</div>
+                <div className="text-sm text-gray-600">
+                  ⏱ {formatMinutesBg(recipe?.time_minutes)}
+                </div>
 
                 <div className="flex flex-wrap gap-2 text-xs">
                   {recipe.vegan && <span className="rounded bg-green-100 px-2 py-1">Веган</span>}
