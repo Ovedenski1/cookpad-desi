@@ -12,7 +12,9 @@ type R = {
 
 function formatDate(s: string) {
   try {
-    return new Date(s).toLocaleDateString() + " " + new Date(s).toLocaleTimeString();
+    return (
+      new Date(s).toLocaleDateString() + " " + new Date(s).toLocaleTimeString()
+    );
   } catch {
     return s;
   }
@@ -45,7 +47,6 @@ export function AdminListClient({ recipes }: { recipes: R[] }) {
         return;
       }
 
-      // reload page after delete
       window.location.reload();
     } catch {
       alert("Сървърна грешка");
@@ -54,14 +55,14 @@ export function AdminListClient({ recipes }: { recipes: R[] }) {
 
   return (
     <div>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Търси рецепта"
           className="w-full rounded border px-3 py-2 text-sm"
         />
-        <div className="text-sm text-gray-600 whitespace-nowrap">
+        <div className="text-sm text-gray-600 whitespace-nowrap text-right sm:text-left">
           {filtered.length} / {recipes.length}
         </div>
       </div>
@@ -74,7 +75,6 @@ export function AdminListClient({ recipes }: { recipes: R[] }) {
           >
             <div className="aspect-[4/3] bg-gray-100">
               {r.image_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={r.image_url}
                   alt={r.name}
@@ -94,11 +94,11 @@ export function AdminListClient({ recipes }: { recipes: R[] }) {
                 {formatDate(r.created_at)}
               </div>
 
-              {/* BUTTONS */}
-              <div className="mt-3 flex items-center justify-end gap-2">
+              {/* FIXED BUTTON WIDTH */}
+              <div className="mt-3 flex items-center gap-2">
                 <Link
                   href={`/admin/edit/${r.id}`}
-                  className="rounded border bg-white px-3 py-1.5 text-sm hover:bg-gray-50"
+                  className="flex-1 text-center rounded border bg-white px-2 py-2 text-sm whitespace-nowrap hover:bg-gray-50"
                 >
                   Редактирай
                 </Link>
@@ -106,7 +106,7 @@ export function AdminListClient({ recipes }: { recipes: R[] }) {
                 <button
                   type="button"
                   onClick={() => deleteRecipe(r)}
-                  className="rounded bg-red-600 px-3 py-1.5 text-sm text-white hover:bg-red-700"
+                  className="flex-1 text-center rounded bg-red-600 px-2 py-2 text-sm text-white whitespace-nowrap hover:bg-red-700"
                 >
                   Изтрий
                 </button>

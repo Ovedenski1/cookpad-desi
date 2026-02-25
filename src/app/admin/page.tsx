@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AdminListClient } from "@/components/AdminListClient";
 import { AdminLogoutButton } from "@/components/AdminLogoutButton";
+
 export default async function AdminDashboard() {
   const supabase = await createSupabaseServerClient();
 
@@ -54,36 +55,38 @@ export default async function AdminDashboard() {
     }) ?? [];
 
   return (
-    <div className="min-h-screen bg-[#F5F5F5] p-6 text-gray-900">
+    <div className="min-h-screen bg-[#F5F5F5] px-3 py-4 sm:p-6 text-gray-900">
       <div className="mx-auto max-w-5xl">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Админ панел</h1>
-          </div>
 
-          <div className="flex gap-2">
-  <Link
-    href="/"
-    className="rounded-lg border bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
-  >
-    ← Обратно към сайта
-  </Link>
+        {/* TOP ROW: TITLE + LOGOUT */}
+        <div className="flex items-center w-full">
+  <h1 className="text-2xl font-semibold text-gray-900">Админ панел</h1>
 
-  <Link
-    href="/admin/new"
-    className="rounded-lg bg-orange-500 px-3 py-2 text-sm text-white shadow-sm hover:bg-orange-600"
-  >
-    + Добави рецепта
-  </Link>
-
-  {/* LOGOUT BUTTON */}
-  <AdminLogoutButton />
+  {/* pushes logout to far right */}
+  <div className="ml-auto">
+    <AdminLogoutButton />
+  </div>
 </div>
+
+        {/* SECOND ROW: OTHER BUTTONS */}
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link
+            href="/"
+            className="flex-1 sm:flex-none text-center rounded-xl border border-gray-300 bg-white px-5 py-3 text-sm font-medium text-gray-800 hover:bg-gray-50 transition"
+          >
+            Обратно към сайта
+          </Link>
+
+          <Link
+            href="/admin/new"
+            className="flex-1 sm:flex-none text-center rounded-xl bg-orange-500 px-5 py-3 text-sm font-medium text-white shadow-sm hover:bg-orange-600 transition"
+          >
+            Добави рецепта
+          </Link>
         </div>
 
-        {/* List wrapper */}
-        <div className="mt-6 rounded-2xl border bg-white p-4 shadow-sm">
+        {/* List */}
+        <div className="mt-6 rounded-2xl border bg-white p-3 sm:p-4 shadow-sm">
           <AdminListClient recipes={items} />
         </div>
       </div>

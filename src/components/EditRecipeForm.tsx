@@ -419,8 +419,8 @@ export function EditRecipeForm({ recipe }: { recipe: any }) {
               defaultValue={recipe.ingredients}
               className="mt-1 w-full rounded border px-3 py-2 text-sm"
             />
-            <div className="mt-1 text-xs text-gray-500">
-              По един продукт на ред. Пример: „банани - 1 бр - 0.25 €“.
+            <div className="mt-1 text-xs text-red-500" >
+              По един продукт на ред. Пример: „банани - 1 бр
             </div>
           </div>
 

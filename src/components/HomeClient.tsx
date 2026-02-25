@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-
+import Link from "next/link";
 import { Sidebar } from "@/components/Sidebar";
 import { TopBar } from "@/components/TopBar";
 import { SearchBar } from "@/components/SearchBar";
@@ -95,15 +95,17 @@ export function HomeClient({ recipes }: { recipes: RecipeRow[] }) {
             <div className="flex justify-center pt-4">
               <div className="text-center w-full max-w-2xl">
                 <div className="flex justify-center mb-4">
-                  <Image
-                    src="/logo.png"
-                    alt="Desi's Kitchen"
-                    width={450}
-                    height={200}
-                    priority
-                    className="h-auto w-auto max-w-[280px] md:max-w-[400px] object-contain"
-                  />
-                </div>
+  <Link href="/admin">
+    <Image
+      src="/logo.png"
+      alt="Desi's Kitchen"
+      width={450}
+      height={200}
+      priority
+      className="h-auto w-auto max-w-[280px] md:max-w-[400px] object-contain cursor-pointer"
+    />
+  </Link>
+</div>
 
                 <SearchBar
                   value={searchText}
